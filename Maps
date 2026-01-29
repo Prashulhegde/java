@@ -1,0 +1,157 @@
+import java.util.*;
+
+/* -------- EMPLOYEE CLASS -------- */
+class Employee {
+    private int id;
+    private String name;
+    private String department;
+    private double salary;
+
+    Employee(int id, String name, String department, double salary) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+        this.salary = salary;
+    }
+
+    int getId() {
+        return id;
+    }
+
+    double getSalary() {
+        return salary;
+    }
+
+    public String toString() {
+        return "ID: " + id +
+               ", Name: " + name +
+               ", Dept: " + department +
+               ", Salary: ₹" + salary;
+    }
+}
+
+/* -------- EMPLOYEE MANAGER CLASS -------- */
+class EmployeeManager {
+
+    // Primary storage (fast lookup)
+    private HashMap<Integer, Employee> employeeMap = new HashMap<>();
+
+    // Maintains insertion order
+    private LinkedHashMap<Integer, Employee> orderedMap = new LinkedHashMap<>();
+
+    Scanner sc = new Scanner(System.in);
+
+    void addEmployee() {
+        System.out.print("Enter ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (employeeMap.containsKey(id)) {
+            System.out.println("❌ Employee ID already exists");
+            return;
+        }
+
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Department: ");
+        String dept = sc.nextLine();
+
+        System.out.print("Enter Salary: ");
+        double salary = sc.nextDouble();
+
+        Employee emp = new Employee(id, name, dept, salary);
+
+        employeeMap.put(id, emp);
+        orderedMap.put(id, emp);
+
+        System.out.println("✅ Employee Added");
+    }
+
+    void viewAllEmployees() {
+        if (orderedMap.isEmpty()) {
+            System.out.println("❌ No records found");
+            return;
+        }
+
+        System.out.println("\n--- Employees (Insertion Order) ---");
+        for (Map.Entry<Integer, Employee> entry : orderedMap.entrySet()) {
+            System.out.println(entry.getValue());
+        }
+    }
+
+    void searchEmployee() {
+        System.out.print("Enter Employee ID to Search: ");
+        int id = sc.nextInt();
+
+        Employee emp = employeeMap.get(id);
+        if (emp == null) {
+            System.out.println("❌ Employee not found");
+        } else {
+            System.out.println("🔍 Found: " + emp);
+        }
+    }
+
+    void displayBySalary() {
+        // TreeMap to sort by salary
+        TreeMap<Double, List<Employee>> salaryMap = new TreeMap<>();
+
+        for (Employee emp : employeeMap.values()) {
+            salaryMap
+                .computeIfAbsent(emp.getSalary(), k -> new ArrayList<>())
+                .add(emp);
+        }
+
+        System.out.println("\n--- Employees Sorted by Salary ---");
+        for (Map.Entry<Double, List<Employee>> entry : salaryMap.entrySet()) {
+            for (Employee emp : entry.getValue()) {
+                System.out.println(emp);
+            }
+        }
+    }
+
+    void removeEmployee() {
+        System.out.print("Enter Employee ID to Remove: ");
+        int id = sc.nextInt();
+
+        if (employeeMap.remove(id) != null) {
+            orderedMap.remove(id);
+            System.out.println("🗑️ Employee Removed");
+        } else {
+            System.out.println("❌ Employee not found");
+        }
+    }
+}
+
+/* -------- MAIN CLASS -------- */
+public class MapImplementationDemo {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        EmployeeManager manager = new EmployeeManager();
+        int choice;
+
+        do {
+            System.out.println("\n--- EMPLOYEE MANAGEMENT MENU ---");
+            System.out.println("1. Add Employee");
+            System.out.println("2. View Employees");
+            System.out.println("3. Search Employee");
+            System.out.println("4. Display by Salary");
+            System.out.println("5. Remove Employee");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> manager.addEmployee();
+                case 2 -> manager.viewAllEmployees();
+                case 3 -> manager.searchEmployee();
+                case 4 -> manager.displayBySalary();
+                case 5 -> manager.removeEmployee();
+                case 6 -> System.out.println("👋 Exiting...");
+                default -> System.out.println("❌ Invalid Choice");
+            }
+        } while (choice != 6);
+    }
+}
